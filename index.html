@@ -1,444 +1,432 @@
-<title>水墨屏三色转换</title>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>水墨屏三色转换</title>
 <style>
 :root{
-  --paper:#f6f6f4; --panel:#ffffff; --ink:#15171b; --muted:#5d6371;
-  --line:#e3e5e9; --line-strong:#c9ccd4;
-  --red:#b8322a; --red-soft:#f2e2e0;
-  --ok:#1f7a4d;
-  --font-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
-  --font-body:"Inter","Microsoft YaHei",system-ui,sans-serif;
-  --font-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
-  --radius:12px;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --paper:#12141a; --panel:#1a1d24; --ink:#e9ebef; --muted:#959cab;
-    --line:#282d37; --line-strong:#3a414e;
-    --red:#ff6f60; --red-soft:#3a2320;
-    --ok:#4fbf85;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#12141a; --panel:#1a1d24; --ink:#e9ebef; --muted:#959cab;
-  --line:#282d37; --line-strong:#3a414e;
-  --red:#ff6f60; --red-soft:#3a2320;
-  --ok:#4fbf85;
-  color-scheme:dark;
+  --paper:#f2f2f0; --card:#ffffff; --ink:#15171b; --muted:#6b7280;
+  --line:#e3e5e9; --red:#b8322a; --red-soft:#f7eceb;
 }
 *{box-sizing:border-box}
 body{
   margin:0; background:var(--paper); color:var(--ink);
-  font-family:var(--font-body); font-size:15px; line-height:1.6;
-  padding-left:max(16px,env(safe-area-inset-left,0px));
-  padding-right:max(16px,env(safe-area-inset-right,0px));
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px; line-height:1.6;
+  padding-left:env(safe-area-inset-left,0); padding-right:env(safe-area-inset-right,0);
 }
-.wrap{max-width:980px;margin:0 auto;padding-block:28px 56px}
-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:6px}
-h1{font-family:var(--font-display);font-weight:700;font-size:clamp(22px,4.6vw,30px);margin:0;letter-spacing:-.01em}
-.pill{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:3px 9px}
-.lede{color:var(--muted);margin:0 0 22px;max-width:62ch}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:18px;align-items:start}
-@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
-h2{font-family:var(--font-display);font-size:14px;letter-spacing:.02em;text-transform:uppercase;
-  color:var(--muted);margin:0 0 12px;font-weight:500}
-.drop{border:1.5px dashed var(--line-strong);border-radius:var(--radius);padding:22px;text-align:center;
-  cursor:pointer;transition:border-color .15s,background .15s}
-.drop:hover,.drop.over{border-color:var(--red);background:var(--red-soft)}
-.drop p{margin:4px 0 0;color:var(--muted);font-size:13px}
-.drop strong{font-family:var(--font-display)}
-input[type=file]{display:none}
-.row{display:flex;align-items:center;gap:10px;margin:10px 0}
-.row label{flex:0 0 96px;font-size:13px;color:var(--muted)}
-.row output{font-family:var(--font-mono);font-size:12px;min-width:44px;text-align:right;color:var(--ink)}
-input[type=range]{flex:1;min-width:0;accent-color:var(--red)}
-select{font-family:var(--font-body);font-size:13px;padding:6px 8px;border-radius:8px;
-  border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);width:100%}
-.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:8px 0}
-.chk input{accent-color:var(--red);width:16px;height:16px}
-.preview{display:flex;justify-content:center;background:
-  repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 50%/14px 14px;
-  border:1px solid var(--line);border-radius:10px;padding:10px}
-canvas{image-rendering:pixelated;display:block;max-width:100%;height:auto;border-radius:4px}
-.stats{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-top:10px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 48px}
+h1{font-size:26px;font-weight:700;margin:0 0 4px;letter-spacing:.5px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border-radius:16px;padding:16px 14px;margin-bottom:14px;
+  box-shadow:0 1px 6px rgba(20,22,28,.05)}
+.lbl{display:block;font-size:13px;color:var(--muted);letter-spacing:1px;margin-bottom:12px}
+.head{display:flex;align-items:center;justify-content:space-between}
+.head .lbl{margin:0 0 12px}
+.btn{
+  display:inline-block;margin:0 0 12px;font-size:13px;line-height:2.2;padding:0 16px;
+  background:var(--red);color:#fff;border:none;border-radius:100px;cursor:pointer;
+}
+.pvbox{display:flex;justify-content:center;background:#f7f7f5;border-radius:10px;padding:10px;overflow:hidden}
+#pv{max-width:100%;height:auto;image-rendering:pixelated;display:block}
+.stats{display:flex;gap:18px;justify-content:center;font-size:13px;color:var(--muted);margin-top:10px}
 .stats b{color:var(--ink);font-weight:600}
-.out{margin-top:18px}
-textarea{width:100%;height:104px;resize:vertical;font-family:var(--font-mono);font-size:11px;line-height:1.5;
-  border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);color:var(--ink);word-break:break-all}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-button{font-family:var(--font-body);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;
-  border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);cursor:pointer}
-button.primary{background:var(--red);border-color:var(--red);color:#fff}
-button:focus-visible,select:focus-visible,input:focus-visible,.drop:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.hint{font-size:12px;color:var(--muted);margin:8px 0 0}
-.qrbox{display:flex;justify-content:center;padding:10px;background:#fff;border-radius:10px;margin-top:12px}
-.qrbox img,.qrbox canvas{image-rendering:pixelated}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;color:var(--muted)}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
-.note{border-left:3px solid var(--red);padding:8px 0 8px 12px;color:var(--muted);font-size:13px;margin:14px 0 0}
+.picker{display:flex;align-items:center;justify-content:space-between;
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+select{border:none;background:transparent;font-size:14px;color:var(--ink);outline:none;max-width:70%}
+.ctl{margin-top:18px}
+.ctl-top{display:flex;justify-content:space-between;font-size:13px;color:#3f4551}
+.v{color:var(--red);font-weight:600}
+input[type=range]{width:100%;margin:8px 0 0;accent-color:var(--red);height:22px}
+.hint{font-size:11px;color:#9aa0aa}
+.sw{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:14px;color:#3f4551}
+.sw input{width:44px;height:24px;accent-color:var(--red)}
+textarea{width:100%;height:150px;background:#f7f7f5;border:none;border-radius:10px;
+  padding:10px;font-family:Menlo,Consolas,monospace;font-size:11px;line-height:1.5;
+  color:#15171b;word-break:break-all;resize:vertical;outline:none}
+.foot{display:flex;align-items:center;gap:12px;margin-top:12px}
+#copy{margin:0;background:var(--red);color:#fff;font-size:14px;border:none;border-radius:100px;
+  padding:9px 26px;cursor:pointer}
+#copy:disabled{opacity:.45;cursor:not-allowed}
+.len{font-size:12px;color:var(--muted)}
+.wall{margin-top:12px;font-size:12px;color:var(--muted);border-left:3px solid var(--red);padding-left:10px;min-height:1em}
+.tip{background:var(--card);border-radius:16px;padding:16px 14px}
+.tip-t{font-size:14px;font-weight:700;margin-bottom:6px}
+.tip-l{font-size:13px;color:var(--muted);line-height:1.9}
 </style>
-
+</head>
+<body>
 <div class="wrap">
-  <header>
-    <h1>水墨屏三色转换</h1>
-    <span class="pill">E2266 · 152×296 · BWR</span>
-  </header>
-  <p class="lede">选一张图，自动做黑/白/红三色抖动，并生成可以直接写进 NFC 标签的文本。全部在本机浏览器里算，图片不会上传。</p>
+  <h1>水墨屏三色转换</h1>
+  <p class="sub">选图 → 自动转黑/白/红 → 生成可写入 NFC 标签的文本</p>
 
-  <div class="grid">
-    <div>
-      <div class="card">
-        <h2>1 · 选图</h2>
-        <label class="drop" for="file" tabindex="0">
-          <strong>点击选择图片</strong>
-          <p>也可以把图片直接拖进来</p>
-          <input type="file" id="file" accept="image/*">
-        </label>
-      </div>
+  <section class="card">
+    <div class="head">
+      <span class="lbl">1 · 选图</span>
+      <label class="btn" id="pickLbl">选择图片<input id="file" type="file" accept="image/*" hidden></label>
+    </div>
+    <div class="pvbox"><canvas id="pv"></canvas></div>
+    <div class="stats"><span>白 <b id="pctW">0</b>%</span><span>黑 <b id="pctB">0</b>%</span><span>红 <b id="pctR">0</b>%</span></div>
+  </section>
 
-      <div class="card" style="margin-top:18px">
-        <h2>2 · 参数</h2>
-        <div class="row">
-          <label for="size">尺寸</label>
-          <select id="size">
-            <option value="full">整屏 152×296（8KB 芯片）</option>
-            <option value="s58">32×58（512B 标签·满屏粗格）</option>
-            <option value="s48">24×48（512B 标签·最稳）</option>
-          </select>
-        </div>
-        <div class="row">
-          <label for="hgt">输出高度</label>
-          <select id="hgt">
-            <option value="296">296（全屏·原生）</option>
-            <option value="190">190</option>
-            <option value="185">185</option>
-            <option value="170">170</option>
-            <option value="155">155</option>
-            <option value="148" selected>148（当前固件可显示）</option>
-          </select>
-        </div>
-        <div class="row">
-          <label for="gate">红色门控</label>
-          <input type="range" id="gate" min="0.10" max="0.90" step="0.01" value="0.50">
-          <output id="gateO">0.50</output>
-        </div>
-        <div class="row">
-          <label for="bias">偏白</label>
-          <input type="range" id="bias" min="0" max="0.30" step="0.01" value="0.06">
-          <output id="biasO">0.06</output>
-        </div>
-        <div class="row">
-          <label for="contrast">对比度</label>
-          <input type="range" id="contrast" min="0.8" max="1.8" step="0.02" value="1.08">
-          <output id="contrastO">1.08</output>
-        </div>
-        <div class="chk"><input type="checkbox" id="dither" checked><label for="dither">误差扩散（有细节，但也更花）</label></div>
-        <div class="chk"><input type="checkbox" id="mask"><label for="mask">椭圆蒙版去掉背景</label></div>
-      </div>
+  <section class="card">
+    <span class="lbl">2 · 参数</span>
+    <div class="picker">
+      <span>输出高度</span>
+      <select id="hgt">
+        <option value="148">148（最稳）</option>
+        <option value="155">155</option>
+        <option value="170">170</option>
+        <option value="185">185</option>
+        <option value="190">190</option>
+        <option value="296">296（全屏）</option>
+      </select>
     </div>
 
-    <div>
-      <div class="card">
-        <h2>预览</h2>
-        <div class="preview"><canvas id="pv" width="152" height="296"></canvas></div>
-        <div class="stats">
-          <span>白 <b id="cW">–</b></span>
-          <span>黑 <b id="cB">–</b></span>
-          <span>红 <b id="cR">–</b></span>
-        </div>
-        <div class="legend" style="margin-top:6px">
-          <span><i style="background:#fff;border:1px solid var(--line-strong)"></i>白</span>
-          <span><i style="background:#111"></i>黑</span>
-          <span><i style="background:#b8322a"></i>红</span>
-        </div>
-      </div>
+    <div class="ctl">
+      <div class="ctl-top"><span>红色门控</span><span class="v" id="vGate">0.50</span></div>
+      <input type="range" id="gate" min="0.10" max="0.90" step="0.01" value="0.50">
+      <div class="hint">越小红色越多，越大越少</div>
     </div>
-  </div>
 
-  <div class="card out">
-    <h2>3 · 生成文本</h2>
-    <div class="actions" style="margin-top:0">
-      <button id="mTag" class="primary">小标签 · hex（512B）</button>
-      <button id="mBig">大芯片 · RLE+base64（8KB）</button>
+    <div class="ctl">
+      <div class="ctl-top"><span>偏白</span><span class="v" id="vBias">0.06</span></div>
+      <input type="range" id="bias" min="0" max="0.30" step="0.01" value="0.06">
     </div>
-    <p class="hint" id="fmtHint">hex：整串复制，写进 NFC 文本记录。芯片 512 字节只够小图。</p>
-    <textarea id="text" readonly placeholder="选好图后这里会出现文本"></textarea>
-    <div class="actions">
-      <button id="copy">复制文本</button>
-      <span class="hint" id="len" style="margin:0;align-self:center"></span>
+
+    <div class="ctl">
+      <div class="ctl-top"><span>对比度</span><span class="v" id="vContrast">1.08</span></div>
+      <input type="range" id="contrast" min="0.8" max="1.8" step="0.02" value="1.08">
     </div>
-    <div class="qrbox" id="qrbox" hidden></div>
-    <p class="hint" id="qrHint" hidden>用手机扫这个二维码即可拿到文本</p>
-    <div class="note" id="wall"></div>
-  </div>
+
+    <div class="ctl">
+      <div class="ctl-top"><span>缩放</span><span class="v" id="vZoom">1</span></div>
+      <input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
+    </div>
+
+    <div class="ctl">
+      <div class="ctl-top"><span>左右位置</span><span class="v" id="vPanX">0</span></div>
+      <input type="range" id="panX" min="-100" max="100" step="1" value="0">
+    </div>
+
+    <div class="ctl">
+      <div class="ctl-top"><span>上下位置</span><span class="v" id="vPanY">0</span></div>
+      <input type="range" id="panY" min="-100" max="100" step="1" value="0">
+    </div>
+
+    <div class="sw"><span>误差扩散（细节更多，也更花）</span><input type="checkbox" id="dither" checked></div>
+    <div class="sw"><span>椭圆蒙版去掉背景</span><input type="checkbox" id="mask"></div>
+  </section>
+
+  <section class="card">
+    <span class="lbl">3 · 生成文本（8KB 芯片）</span>
+    <textarea id="out" readonly></textarea>
+    <div class="foot">
+      <button id="copy" disabled>复制文本</button>
+      <span class="len" id="len">0 字符</span>
+    </div>
+    <div class="wall" id="wall"></div>
+  </section>
+
+  <section class="tip">
+    <div class="tip-t">怎么用</div>
+    <div class="tip-l">1. 选图、调高度/缩放/取景，直到预览满意</div>
+    <div class="tip-l">2. 点「复制文本」</div>
+    <div class="tip-l">3. NFC Tools → 写入 → 添加记录 → 文本 → 粘贴 → 写入</div>
+    <div class="tip-l">4. 手机拿开后板子自动刷屏（不依赖手机最后一步）</div>
+  </section>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-(function(){
+(function () {
+  const HTS = [148, 155, 170, 185, 190, 296];
+  const HARD = 8100;
+  const WHITE = [255, 255, 255], BLACK = [18, 18, 18], RED = [168, 42, 38];
+
   const $ = id => document.getElementById(id);
-  const PV = $('pv'), pvx = PV.getContext('2d');
-  let img = null, mode = 'tag', lastText = '';
+  const work = document.createElement('canvas');
+  const wctx = work.getContext('2d', { willReadFrequently: true });
+  const pv = $('pv');
+  const pctx = pv.getContext('2d');
 
-  const SIZES = { full:[152,296], s58:[32,58], s48:[24,48] };
-  const WHITE=[255,255,255], BLACK=[18,18,18], RED=[168,42,38];
+  let srcImg = null;
+  let redrawTimer = 0;
 
-  // ---------- sample image so the page opens in a working state ----------
-  function sample(){
-    const c = document.createElement('canvas'); c.width=600; c.height=960;
-    const x = c.getContext('2d');
-    const g = x.createLinearGradient(0,0,600,960);
-    g.addColorStop(0,'#f4e7d6'); g.addColorStop(1,'#c9d8d2'); x.fillStyle=g; x.fillRect(0,0,600,960);
-    x.fillStyle='#b4302a'; x.beginPath(); x.arc(300,360,190,0,Math.PI*2); x.fill();
-    x.fillStyle='#f7f3ee'; x.beginPath(); x.arc(300,400,130,0,Math.PI*2); x.fill();
-    x.fillStyle='#1a1a1a'; x.beginPath(); x.arc(255,380,20,0,Math.PI*2); x.arc(345,380,20,0,Math.PI*2); x.fill();
-    x.strokeStyle='#1a1a1a'; x.lineWidth=12; x.beginPath(); x.arc(300,420,60,0.2*Math.PI,0.8*Math.PI); x.stroke();
-    x.fillStyle='#b4302a'; x.fillRect(180,600,240,220);
-    x.fillStyle='#1a1a1a'; x.fillRect(180,600,240,18);
-    return c;
+  const els = {
+    file: $('file'), hgt: $('hgt'),
+    gate: $('gate'), bias: $('bias'), contrast: $('contrast'),
+    zoom: $('zoom'), panX: $('panX'), panY: $('panY'),
+    dither: $('dither'), mask: $('mask'),
+    vGate: $('vGate'), vBias: $('vBias'), vContrast: $('vContrast'),
+    vZoom: $('vZoom'), vPanX: $('vPanX'), vPanY: $('vPanY'),
+    out: $('out'), len: $('len'), wall: $('wall'), copy: $('copy'),
+    pctW: $('pctW'), pctB: $('pctB'), pctR: $('pctR'),
+    pickLbl: $('pickLbl')
+  };
+
+  function num(el) { return parseFloat(el.value); }
+  function scheduleRedraw() {
+    if (redrawTimer) clearTimeout(redrawTimer);
+    redrawTimer = setTimeout(redraw, 120);
   }
 
-  // ---------- crop to aspect + downscale ----------
-  function fitCrop(src, w, h){
-    const sw = src.width || 600, sh = src.height || 960;
-    const tar = w/h;
-    let cw = sw, ch = sh, ox = 0, oy = 0;
-    if (sw/sh > tar){ cw = Math.round(sh*tar); ox = Math.round((sw-cw)/2); }
-    else            { ch = Math.round(sw/tar); oy = Math.round((sh-ch)/2); }
-    const c = document.createElement('canvas'); c.width=w; c.height=h;
-    const x = c.getContext('2d');
-    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-    x.drawImage(src, ox, oy, cw, ch, 0, 0, w, h);
-    return c;
-  }
+  els.file.addEventListener('change', function () {
+    const f = els.file.files && els.file.files[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = function () {
+      srcImg = img;
+      els.pickLbl.firstChild.nodeValue = '换一张';
+      redraw();
+    };
+    img.onerror = function () { alert('图片加载失败'); };
+    img.src = url;
+  });
 
-  function contrastLUT(k){
-    const lut = new Uint8ClampedArray(256);
-    for (let i=0;i<256;i++) lut[i] = Math.max(0, Math.min(255, Math.round((i-128)*k+128)));
-    return lut;
-  }
+  ['gate', 'bias', 'contrast', 'zoom', 'panX', 'panY'].forEach(id => {
+    els[id].addEventListener('input', function () {
+      els['v' + id.charAt(0).toUpperCase() + id.slice(1)].textContent = els[id].value;
+      scheduleRedraw();
+    });
+  });
+  els.hgt.addEventListener('change', redraw);
+  els.dither.addEventListener('change', redraw);
+  els.mask.addEventListener('change', redraw);
 
-  // ---------- convert (returns {grid, w, h}) ----------
-  function convert(){
-    let [w,h] = SIZES[$('size').value];
-    if (mode === 'big') { w = 152; h = parseInt($('hgt').value, 10) || 148; }
-    const gate = parseFloat($('gate').value);
-    const bias = parseFloat($('bias').value);
-    const k = parseFloat($('contrast').value);
-    const useDither = $('dither').checked;
-    const useMask = $('mask').checked;
-
-    const src = img || sample();
-    const c = fitCrop(src, w, h);
-    const d = c.getContext('2d').getImageData(0,0,w,h).data;
-    const lut = contrastLUT(k);
-
-    const buf = new Float32Array(w*h*3);
-    for (let i=0,p=0;i<w*h;i++,p+=4){
-      buf[i*3  ] = lut[d[p]];
-      buf[i*3+1] = lut[d[p+1]];
-      buf[i*3+2] = lut[d[p+2]];
+  els.copy.addEventListener('click', function () {
+    if (els.copy.disabled) return;
+    const text = els.out.value;
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => toast('已复制'),
+        () => fallbackCopy(text)
+      );
+    } else {
+      fallbackCopy(text);
     }
-    const grid = new Uint8Array(w*h);
+  });
 
-    const cx = w/2, cy = h/2, rx = w*0.42, ry = h*0.455;
-    const inMask = (x,y) => !useMask || (((x-cx)/rx)**2 + ((y-cy)/ry)**2) <= 1;
+  function fallbackCopy(text) {
+    els.out.removeAttribute('readonly');
+    els.out.focus();
+    els.out.select();
+    try { document.execCommand('copy'); toast('已复制'); }
+    catch (e) { toast('复制失败，请长按手动复制'); }
+    els.out.setAttribute('readonly', 'readonly');
+  }
+  function toast(msg) {
+    const d = document.createElement('div');
+    d.textContent = msg;
+    d.style.cssText = 'position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:rgba(20,22,28,.88);color:#fff;padding:8px 16px;border-radius:100px;font-size:13px;z-index:99';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1500);
+  }
 
-    const dist = (r,g,b,p) => (r-p[0])**2*0.7 + (g-p[1])**2*1.3 + (b-p[2])**2*0.9;
+  function drawSample(ctx, w, h) {
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#f2e6d6');
+    g.addColorStop(1, '#c9d8d2');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    const cx = w / 2, cy = h * 0.38, r = Math.min(w * 0.32, h * 0.20);
+    ctx.fillStyle = '#b4302a';
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f7f3ee';
+    ctx.beginPath(); ctx.arc(cx, cy + r * 0.12, r * 0.7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#161616';
+    ctx.beginPath(); ctx.arc(cx - r * 0.28, cy, r * 0.11, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + r * 0.28, cy, r * 0.11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#161616'; ctx.lineWidth = Math.max(1, r * 0.08);
+    ctx.beginPath(); ctx.arc(cx, cy + r * 0.1, r * 0.38, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+    ctx.fillStyle = '#b4302a';
+    ctx.fillRect(w * 0.28, h * 0.62, w * 0.44, h * 0.22);
+  }
 
-    for (let y=0;y<h;y++){
-      for (let x=0;x<w;x++){
-        const i = y*w+x;
-        if (!inMask(x,y)) { grid[i]=0; continue; }
-        let r = buf[i*3], g = buf[i*3+1], b = buf[i*3+2];
-        r=Math.max(0,Math.min(255,r)); g=Math.max(0,Math.min(255,g)); b=Math.max(0,Math.min(255,b));
-        const allowRed = (r - Math.max(g,b))/255 > gate;
-        const pal = allowRed ? [WHITE,BLACK,RED] : [WHITE,BLACK];
-        let best=0, bd=Infinity;
-        for (let pi=0; pi<pal.length; pi++){
-          let dd = dist(r,g,b,pal[pi]);
-          if (pi===0) dd -= bias*3*65025;
-          if (dd < bd){ bd = dd; best = pi; }
+  function drawSource(ctx, w, h) {
+    const img = srcImg;
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const tar = w / h;
+    let cw, ch;
+    if (iw / ih > tar) { ch = ih; cw = ih * tar; }
+    else { cw = iw; ch = iw / tar; }
+
+    const zoom = Math.max(1, num(els.zoom) || 1);
+    cw = Math.min(iw, cw / zoom);
+    ch = Math.min(ih, ch / zoom);
+
+    const maxX = iw - cw, maxY = ih - ch;
+    const px = (num(els.panX) || 0) / 100;
+    const py = (num(els.panY) || 0) / 100;
+    let ox = maxX / 2 + px * maxX / 2;
+    let oy = maxY / 2 + py * maxY / 2;
+    ox = Math.max(0, Math.min(maxX, ox));
+    oy = Math.max(0, Math.min(maxY, oy));
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(img, ox, oy, cw, ch, 0, 0, w, h);
+  }
+
+  function convert(d, w, h) {
+    const gate = num(els.gate);
+    const bias = num(els.bias);
+    const k = num(els.contrast);
+    const useDither = els.dither.checked;
+    const useMask = els.mask.checked;
+
+    const n = w * h;
+    const buf = new Float32Array(n * 3);
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      buf[i * 3]     = Math.max(0, Math.min(255, (d[p]     - 128) * k + 128));
+      buf[i * 3 + 1] = Math.max(0, Math.min(255, (d[p + 1] - 128) * k + 128));
+      buf[i * 3 + 2] = Math.max(0, Math.min(255, (d[p + 2] - 128) * k + 128));
+    }
+
+    const grid = new Uint8Array(n);
+    const cx = w / 2, cy = h / 2, rx = w * 0.42, ry = h * 0.455;
+
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (useMask) {
+          const dx = (x - cx) / rx, dy = (y - cy) / ry;
+          if (dx * dx + dy * dy > 1) { grid[i] = 0; continue; }
+        }
+        let r = Math.max(0, Math.min(255, buf[i * 3]));
+        let g = Math.max(0, Math.min(255, buf[i * 3 + 1]));
+        let b = Math.max(0, Math.min(255, buf[i * 3 + 2]));
+
+        const allowRed = (r - Math.max(g, b)) / 255 > gate;
+        const pal = allowRed ? [WHITE, BLACK, RED] : [WHITE, BLACK];
+        let best = 0, bd = Infinity;
+        for (let pi = 0; pi < pal.length; pi++) {
+          const p = pal[pi];
+          let dd = (r - p[0]) * (r - p[0]) * 0.7 + (g - p[1]) * (g - p[1]) * 1.3 + (b - p[2]) * (b - p[2]) * 0.9;
+          if (pi === 0) dd -= bias * 3 * 65025;
+          if (dd < bd) { bd = dd; best = pi; }
         }
         const p = pal[best];
-        grid[i] = p===RED ? 2 : (p===BLACK ? 1 : 0);
+        grid[i] = p === RED ? 2 : (p === BLACK ? 1 : 0);
+
         if (!useDither) continue;
-        const er = [r-p[0], g-p[1], b-p[2]];
-        const spread = [[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]];
-        for (const [dx,dy,f] of spread){
-          const nx=x+dx, ny=y+dy;
-          if (nx<0||nx>=w||ny<0||ny>=h) continue;
-          const j=(ny*w+nx)*3;
-          buf[j]+=er[0]*f; buf[j+1]+=er[1]*f; buf[j+2]+=er[2]*f;
+        const er = [r - p[0], g - p[1], b - p[2]];
+        const sp = [[1, 0, 7 / 16], [-1, 1, 3 / 16], [0, 1, 5 / 16], [1, 1, 1 / 16]];
+        for (let s = 0; s < 4; s++) {
+          const nx = x + sp[s][0], ny = y + sp[s][1];
+          if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+          const j = (ny * w + nx) * 3, f = sp[s][2];
+          buf[j] += er[0] * f; buf[j + 1] += er[1] * f; buf[j + 2] += er[2] * f;
         }
       }
     }
-    return {grid, w, h};
+    return grid;
   }
 
-  // ---------- pack / encode ----------
-  function packPlane(grid, w, h, want){
-    const rb = w/8, out = new Uint8Array(rb*h);
-    for (let y=0;y<h;y++) for (let x=0;x<w;x++){
-      const v = grid[y*w+x];
-      if ((want===1 && (v===1)) || (want===2 && v===2))
-        out[y*rb + (x>>3)] |= 0x80 >> (x&7);
+  function renderPreview(grid, w, h) {
+    const img = wctx.createImageData(w, h);
+    let nW = 0, nB = 0, nR = 0;
+    for (let i = 0; i < w * h; i++) {
+      const v = grid[i], o = i * 4;
+      const c = v === 2 ? RED : (v === 1 ? BLACK : WHITE);
+      img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+      if (v === 2) nR++; else if (v === 1) nB++; else nW++;
+    }
+    wctx.putImageData(img, 0, 0);
+
+    const S = 2;
+    pv.width = w * S;
+    pv.height = h * S;
+    pctx.imageSmoothingEnabled = false;
+    pctx.clearRect(0, 0, w * S, h * S);
+    pctx.drawImage(work, 0, 0, w, h, 0, 0, w * S, h * S);
+
+    const tot = w * h;
+    els.pctW.textContent = Math.round(nW * 100 / tot);
+    els.pctB.textContent = Math.round(nB * 100 / tot);
+    els.pctR.textContent = Math.round(nR * 100 / tot);
+  }
+
+  function pack(grid, w, h, want) {
+    const rb = w / 8;
+    const out = new Uint8Array(rb * h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (grid[y * w + x] === want) out[y * rb + (x >> 3)] |= 0x80 >> (x & 7);
+      }
     }
     return out;
   }
-  function toHex(u8){
-    let s=''; for (let i=0;i<u8.length;i++) s += u8[i].toString(16).padStart(2,'0').toUpperCase();
-    return s;
-  }
-  function rle2(u8){
-    const out=[];
-    let i=0;
-    while (i<u8.length){
-      let run=1;
-      while (i+run<u8.length && u8[i+run]===u8[i] && run<127) run++;
-      if (run>1){ out.push(run, u8[i]); i+=run; continue; }
-      let lit=0;
-      while (i+lit<u8.length && lit<127){
-        if (i+lit+1<u8.length && u8[i+lit]===u8[i+lit+1]) break;
+
+  function rle2(u8) {
+    const out = [];
+    let i = 0;
+    while (i < u8.length) {
+      let run = 1;
+      while (i + run < u8.length && u8[i + run] === u8[i] && run < 127) run++;
+      if (run > 1) { out.push(run, u8[i]); i += run; continue; }
+      let lit = 0;
+      while (i + lit < u8.length && lit < 127) {
+        if (i + lit + 1 < u8.length && u8[i + lit] === u8[i + lit + 1]) break;
         lit++;
       }
-      if (lit===0) lit=1;
-      out.push(0x80|lit);
-      for (let k=0;k<lit;k++) out.push(u8[i+k]);
-      i+=lit;
+      if (lit === 0) lit = 1;
+      out.push(0x80 | lit);
+      for (let k = 0; k < lit; k++) out.push(u8[i + k]);
+      i += lit;
     }
     return new Uint8Array(out);
   }
-  function b64(u8){
-    let s=''; for (let i=0;i<u8.length;i++) s += String.fromCharCode(u8[i]);
+
+  function toB64(u8) {
+    let s = '';
+    const CH = 0x8000;
+    for (let i = 0; i < u8.length; i += CH) {
+      s += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+    }
     return btoa(s);
   }
 
-  function buildText(){
-    const {grid,w,h} = convert();
-    if (mode==='tag'){
-      const ink = new Uint8Array(grid.length);
-      for (let i=0;i<grid.length;i++) ink[i] = grid[i] ? 1 : 0;   // any ink -> 1
-      const plane = packPlane(ink, w, h, 1);
-      const hex = toHex(plane);
-      return { text: (w===152? hex : '@'+w+'x'+h+':'+hex), w, h, grid };
+  function buildText(grid, w, h) {
+    const bw = rle2(pack(grid, w, h, 1));
+    const rd = rle2(pack(grid, w, h, 2));
+    const all = new Uint8Array(bw.length + rd.length);
+    all.set(bw, 0);
+    all.set(rd, bw.length);
+    const b64 = toB64(all);
+
+    const full = '!' + w + 'x' + h + ':' + b64;
+    const tooBig = full.length > HARD;
+    els.out.value = tooBig ? '' : full;
+    els.len.textContent = full.length + ' 字符';
+    els.copy.disabled = tooBig || !full;
+    if (tooBig) {
+      els.wall.textContent = '✕ 已禁止生成：' + full.length + ' 字符 > ' + HARD + '，请降低高度或简化图片';
     } else {
-      const bw = rle2(packPlane(grid,w,h,1));
-      const rd = rle2(packPlane(grid,w,h,2));
-      const all = new Uint8Array(bw.length + rd.length);
-      all.set(bw,0); all.set(rd,bw.length);
-      return { text: '!'+w+'x'+h+':'+b64(all), w, h, grid, raw: all.length };
+      els.wall.textContent = '当前 ' + full.length + ' 字符（≈' + full.length + ' 字节），可写';
     }
   }
 
-  // ---------- render ----------
-  function draw(){
-    const {text,w,h,grid,raw} = buildText();
-    const tooBig = text.length > 8100;      // hard cap: never generate above this
-    lastText = tooBig ? '' : text;
-    PV.width = w; PV.height = h;
-    const id = pvx.createImageData(w,h);
-    let nW=0,nB=0,nR=0;
-    for (let i=0;i<w*h;i++){
-      const v = grid[i], o=i*4;
-      const c = v===2?RED : v===1?BLACK : WHITE;
-      id.data[o]=c[0]; id.data[o+1]=c[1]; id.data[o+2]=c[2]; id.data[o+3]=255;
-      if (v===2) nR++; else if (v===1) nB++; else nW++;
-    }
-    pvx.putImageData(id,0,0);
-    const tot=w*h;
-    $('cW').textContent = (nW*100/tot).toFixed(0)+'%';
-    $('cB').textContent = (nB*100/tot).toFixed(0)+'%';
-    $('cR').textContent = (nR*100/tot).toFixed(0)+'%';
+  function redraw() {
+    const w = 152;
+    const h = parseInt(els.hgt.value, 10) || 148;
 
-    $('text').value = tooBig ? '' : text;
-    $('copy').disabled = tooBig;
-    $('len').textContent = tooBig
-      ? '✕ 已禁止生成：' + text.length + ' 字符 > 8100 字节上限，请降低高度'
-      : text.length + ' 字符' + (mode==='big' && raw ? ' · RLE ' + raw + ' 字节' : '');
+    work.width = w;
+    work.height = h;
+    wctx.clearRect(0, 0, w, h);
 
-    const box = $('qrbox');
-    box.innerHTML=''; box.hidden = true; $('qrHint').hidden = true;
-    if (!tooBig && mode==='tag' && text.length<=900 && window.QRCode){
-      try {
-        new QRCode(box, {text, width:200, height:200, correctLevel: QRCode.CorrectLevel.M});
-        box.hidden=false; $('qrHint').hidden=false;
-      } catch(e){}
-    }
-    updateWall(text);
+    if (srcImg) drawSource(wctx, w, h);
+    else drawSample(wctx, w, h);
+
+    const d = wctx.getImageData(0, 0, w, h).data;
+    const grid = convert(d, w, h);
+    renderPreview(grid, w, h);
+    buildText(grid, w, h);
   }
 
-  function updateWall(text){
-    const w = $('wall');
-    if (mode==='tag'){
-      w.textContent = text.length>490
-        ? '注意：'+text.length+' 字符超过 512B 标签的容量（约 490 字符），写入会失败。换 24×48 尺寸。'
-        : '当前 ' + text.length + ' 字符，512B 标签可写。';
-    } else {
-      w.textContent = text.length>8000
-        ? '注意：'+text.length+' 字符超过安全线 8000（标签理论上限约 8174），iPhone 写入可能失败，请降低高度或简化图片。'
-        : '当前 ' + text.length + ' 字符（≈' + text.length + ' 字节），安全线 8000 以内，8KB 芯片可写。';
-    }
-  }
-
-  // ---------- events ----------
-  function setMode(m){
-    mode = m;
-    $('mTag').className = m==='tag' ? 'primary' : '';
-    $('mBig').className = m==='big' ? 'primary' : '';
-    $('fmtHint').textContent = m==='tag'
-      ? 'hex：整串复制，写进 NFC 文本记录。512 字节的芯片只够小图，单色（红）。'
-      : 'RLE+base64：给 8KB 的 ST25DV64K 用，一条 NDEF 写完，黑红两色。';
-    draw();
-  }
-  $('mTag').onclick = ()=>setMode('tag');
-  $('mBig').onclick = ()=>setMode('big');
-
-  $('file').onchange = e => {
-    const f = e.target.files && e.target.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => { const i = new Image(); i.onload = ()=>{ img=i; draw(); }; i.src = r.result; };
-    r.readAsDataURL(f);
-  };
-  const drop = document.querySelector('.drop');
-  ['dragenter','dragover'].forEach(t => drop.addEventListener(t, e=>{e.preventDefault();drop.classList.add('over');}));
-  ['dragleave','drop'].forEach(t => drop.addEventListener(t, e=>{e.preventDefault();drop.classList.remove('over');}));
-  drop.addEventListener('drop', e=>{
-    const f = e.dataTransfer.files && e.dataTransfer.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => { const i = new Image(); i.onload = ()=>{ img=i; draw(); }; i.src = r.result; };
-    r.readAsDataURL(f);
-  });
-
-  ['gate','bias','contrast'].forEach(id=>{
-    $(id).addEventListener('input', ()=>{
-      $(id+'O').textContent = parseFloat($(id).value).toFixed(2);
-      draw();
-    });
-  });
-  $('size').onchange = draw;
-  $('hgt').onchange = draw;
-  $('dither').onchange = draw;
-  $('mask').onchange = draw;
-
-  $('copy').onclick = async ()=>{
-    const btn = $('copy');
-    try {
-      await navigator.clipboard.writeText(lastText);
-      btn.textContent = '已复制';
-    } catch(e){
-      const t = $('text'); t.focus(); t.select();
-      btn.textContent = '已选中，按 Ctrl+C';
-    }
-    setTimeout(()=>btn.textContent='复制文本', 1600);
-  };
-
-  setMode('tag');
+  redraw();
 })();
 </script>
+</body>
+</html>
